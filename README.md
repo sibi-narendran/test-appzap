@@ -1,155 +1,193 @@
-# Open Lovable
+# Test AppZap
 
-Chat with AI to build React apps instantly. An example app made by the [Firecrawl](https://firecrawl.dev/?ref=open-lovable-github) team. For a complete cloud solution, check out [Lovable.dev](https://lovable.dev/) ❤️.
+An AI-powered code generation and sandbox execution platform built with Next.js, supporting multiple AI providers and sandbox environments.
 
-<img src="https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExODAwZGJzcDVmZGYxc3MyNDUycTliYnAwem1qbzhtNHh0c2JrNDdmZCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/LMYzMkNmOecj3yFw81/giphy.gif" alt="Open Lovable Demo" width="100%"/>
+## Features
 
-## Setup
+- 🤖 **Multiple AI Providers**: OpenAI, Anthropic Claude, Google Gemini, Groq
+- 🏗️ **Sandbox Environments**: E2B and Vercel Sandbox support with provider abstraction
+- ⚡ **Real-time Code Generation**: Stream AI-generated code with live updates
+- 🎨 **Vite + React + Tailwind**: Modern development stack
+- 🔄 **Hot Module Replacement**: Instant preview of changes
+- 📦 **Smart Package Detection**: Automatic npm package installation
+- 🎯 **Targeted Edits**: AI-powered search and surgical code modifications
+- 🚀 **Morph Fast Apply**: Optional integration for lightning-fast code edits
 
-1. **Clone & Install**
+## Architecture
+
+### AI Provider Support
+- OpenAI (GPT-5)
+- Anthropic (Claude Sonnet 4)
+- Google (Gemini 2.0 Flash)
+- Groq (Kimi K2, Llama models)
+
+### Sandbox Provider Abstraction
+Built with a clean provider pattern for easy sandbox swapping:
+- **E2B**: Full Linux environment with Python support
+- **Vercel Sandbox**: Fast Node.js environments
+- **Extensible**: Easy to add StackBlitz, CodeSandbox, Replit, etc.
+
+### Key Components
+- `lib/sandbox/`: Provider abstraction layer
+- `app/api/generate-ai-code-stream/`: AI code generation endpoint
+- `app/api/apply-ai-code-stream/`: Code application with streaming
+- `app/api/analyze-edit-intent/`: Smart edit detection
+- `lib/morph-fast-apply.ts`: Fast code editing with Morph API
+
+## Getting Started
+
+### Prerequisites
+- Node.js 18+ 
+- npm or pnpm
+
+### Installation
+
 ```bash
-git clone https://github.com/firecrawl/open-lovable.git
-cd open-lovable
-pnpm install  # or npm install / yarn install
+# Install dependencies
+npm install
+
+# Set up environment variables
+cp .env.example .env
 ```
 
-2. **Add `.env.local`**
+### Environment Variables
 
-```env
-# =================================================================
-# REQUIRED
-# =================================================================
-FIRECRAWL_API_KEY=your_firecrawl_api_key    # https://firecrawl.dev
-
-# =================================================================
-# AUTHENTICATION - Supabase (Required for user authentication)
-# =================================================================
-NEXT_PUBLIC_SUPABASE_URL=your_supabase_project_url      # https://supabase.com/dashboard/project/_/settings/api
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key    # https://supabase.com/dashboard/project/_/settings/api
-
-# =================================================================
-# APPLICATION URL (Required for production magic link authentication)
-# =================================================================
-NEXT_PUBLIC_APP_URL=https://your-production-domain.com  # Your production domain URL (omit for localhost in development)
-
-# =================================================================
-# AI PROVIDER - Choose your LLM
-# =================================================================
-ANTHROPIC_API_KEY=your_anthropic_api_key  # https://console.anthropic.com
-OPENAI_API_KEY=your_openai_api_key        # https://platform.openai.com
-GEMINI_API_KEY=your_gemini_api_key        # https://aistudio.google.com/app/apikey
-GROQ_API_KEY=your_groq_api_key            # https://console.groq.com
-
-# =================================================================
-# FAST APPLY (Optional - for faster edits)
-# =================================================================
-MORPH_API_KEY=your_morphllm_api_key    # https://morphllm.com/dashboard
-
-# =================================================================
-# SANDBOX PROVIDER - Choose ONE: Vercel (default) or E2B
-# =================================================================
-SANDBOX_PROVIDER=vercel  # or 'e2b'
-
-# Option 1: Vercel Sandbox (default)
-# Choose one authentication method:
-
-# Method A: OIDC Token (recommended for development)
-# Run `vercel link` then `vercel env pull` to get VERCEL_OIDC_TOKEN automatically
-VERCEL_OIDC_TOKEN=auto_generated_by_vercel_env_pull
-
-# Method B: Personal Access Token (for production or when OIDC unavailable)
-# VERCEL_TEAM_ID=team_xxxxxxxxx      # Your Vercel team ID 
-# VERCEL_PROJECT_ID=prj_xxxxxxxxx    # Your Vercel project ID
-# VERCEL_TOKEN=vercel_xxxxxxxxxxxx   # Personal access token from Vercel dashboard
-
-# Option 2: E2B Sandbox
-# E2B_API_KEY=your_e2b_api_key      # https://e2b.dev
-```
-
-3. **Run**
 ```bash
-pnpm dev  # or npm run dev / yarn dev
+# AI Providers (at least one required)
+OPENAI_API_KEY=your_openai_key
+ANTHROPIC_API_KEY=your_anthropic_key
+GEMINI_API_KEY=your_gemini_key
+GROQ_API_KEY=your_groq_key
+
+# Sandbox Provider (choose one)
+SANDBOX_PROVIDER=e2b  # or 'vercel'
+
+# E2B (if using E2B sandbox)
+E2B_API_KEY=your_e2b_key
+
+# Vercel Sandbox (if using Vercel)
+VERCEL_TOKEN=your_vercel_token
+VERCEL_TEAM_ID=your_team_id
+VERCEL_PROJECT_ID=your_project_id
+
+# Optional: Morph API for fast edits
+MORPH_API_KEY=your_morph_key
+
+# Optional: AI Gateway
+AI_GATEWAY_API_KEY=your_gateway_key
+
+# Firecrawl (for web scraping)
+FIRECRAWL_API_KEY=your_firecrawl_key
+
+# Supabase (for authentication)
+NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
 ```
 
-Open [http://localhost:3000](http://localhost:3000)
+### Development
 
-## Authentication
+```bash
+# Run development server
+npm run dev
 
-This project uses [Supabase](https://supabase.com) for user authentication with magic link email authentication.
+# Open http://localhost:3000
+```
 
-### Setup Supabase
+### Build
 
-1. **Create a Supabase Project**
-   - Go to [https://supabase.com](https://supabase.com)
-   - Create a new project or use an existing one
-   - Wait for the project to be fully provisioned
+```bash
+# Production build
+npm run build
 
-2. **Get Your Credentials**
-   - Navigate to Project Settings → API
-   - Copy your Project URL (`NEXT_PUBLIC_SUPABASE_URL`)
-   - Copy your `anon` public key (`NEXT_PUBLIC_SUPABASE_ANON_KEY`)
+# Start production server
+npm start
+```
 
-3. **Configure Environment Variables**
-   - Add the Supabase credentials to your `.env.local` file:
-   ```env
-   NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
-   NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key-here
-   # For production deployment - set your production domain URL
-   NEXT_PUBLIC_APP_URL=https://your-production-domain.com
-   ```
+## Configuration
 
-4. **Configure Email Redirect URL**
-   - In Supabase Dashboard → Authentication → URL Configuration
-   - Add your redirect URL: `http://localhost:3000/auth/callback` (for development)
-   - Add your production URL: `https://your-domain.com/auth/callback` (for production)
-   
-   **Important**: The `NEXT_PUBLIC_APP_URL` environment variable must match your production domain to ensure magic links work correctly in production. The application automatically uses this URL for generating magic link callback URLs when deployed.
+Edit `config/app.config.ts` to customize:
+- Sandbox timeouts and settings
+- AI model defaults
+- Package installation behavior
+- UI preferences
 
-### Authentication Flow
+## How It Works
 
-1. **User enters email** → Navigate to `/auth` page
-2. **Magic link sent** → User receives email with authentication link
-3. **User clicks link** → Redirected to `/auth/callback` route
-4. **Session created** → User is authenticated and redirected to home page
-5. **Auth state persists** → Session is maintained across page refreshes using cookies
+1. **User Input**: Describe what you want to build
+2. **AI Generation**: AI generates complete React components with Tailwind CSS
+3. **Sandbox Creation**: Spins up isolated environment (E2B or Vercel)
+4. **Code Application**: Writes files, installs packages, starts dev server
+5. **Live Preview**: Real-time preview with HMR
 
-### Authentication Features
+### Edit Mode
+For existing apps:
+1. **Intent Analysis**: AI analyzes what needs to change
+2. **Agentic Search**: Finds exact code location using search terms
+3. **Targeted Edit**: Modifies only the necessary code
+4. **Fast Apply**: Optional Morph API for instant edits
 
-- ✅ Magic link email authentication (passwordless)
-- ✅ Session persistence across page refreshes
-- ✅ Auth state management via React Context
-- ✅ Conditional UI rendering based on auth state
-- ✅ User profile dropdown with logout
-- ✅ Server-side and client-side auth handling
+## Adding a New Sandbox Provider
 
-### Files Created
+1. Create `lib/sandbox/providers/your-provider.ts`:
+```typescript
+export class YourProvider extends SandboxProvider {
+  // Implement abstract methods
+}
+```
 
-The following files were created for authentication:
+2. Register in `lib/sandbox/factory.ts`:
+```typescript
+case 'yourprovider':
+  return new YourProvider(config);
+```
 
-- `lib/supabase/client.ts` - Browser-side Supabase client
-- `lib/supabase/server.ts` - Server-side Supabase client for Next.js
-- `lib/supabase/middleware.ts` - Middleware helper for auth state management
-- `app/auth/page.tsx` - Email entry form for magic link authentication
-- `app/auth/callback/route.ts` - Callback handler for magic link authentication
-- `contexts/AuthContext.tsx` - React context for auth state management
-- `components/auth/UserIcon.tsx` - User avatar/icon component with dropdown menu
+3. Update `lib/sandbox/types.ts` with new provider type
 
-### Files Modified
+4. Set `SANDBOX_PROVIDER=yourprovider` in `.env`
 
-The following files were modified:
+## Tech Stack
 
-- `app/layout.tsx` - Added `AuthProvider` wrapper to make auth state available app-wide
-- `app/page.tsx` - Updated header to conditionally show Login/Get Started buttons or user icon
+- **Framework**: Next.js 15 (App Router)
+- **AI SDK**: Vercel AI SDK
+- **Styling**: Tailwind CSS
+- **UI Components**: Radix UI, shadcn/ui
+- **State**: Jotai
+- **Auth**: Supabase
+- **Animation**: Framer Motion
+- **Code Highlighting**: React Syntax Highlighter
+- **Build Tool**: Vite (for sandboxes)
 
-### Technical Details
+## Project Structure
 
-- **Server-side auth**: Uses `@supabase/ssr` for Next.js App Router compatibility
-- **Client-side auth**: Uses `@supabase/supabase-js` via SSR wrapper for browser operations
-- **Session management**: Cookie-based session storage for persistence
-- **UI components**: Radix UI `DropdownMenu` for accessible user menu
-- **State management**: React Context API for global auth state
-- **Auth state listener**: Real-time updates via Supabase `onAuthStateChange` event
+```
+├── app/
+│   ├── api/              # API routes
+│   │   ├── generate-ai-code-stream/
+│   │   ├── apply-ai-code-stream/
+│   │   └── analyze-edit-intent/
+│   ├── builder/          # Main builder UI
+│   └── generation/       # Generation UI
+├── lib/
+│   ├── sandbox/          # Sandbox abstraction
+│   │   ├── providers/    # E2B, Vercel providers
+│   │   ├── factory.ts    # Provider factory
+│   │   └── types.ts      # Interfaces
+│   ├── context-selector.ts
+│   ├── edit-intent-analyzer.ts
+│   └── morph-fast-apply.ts
+├── components/           # React components
+├── config/              # App configuration
+└── types/               # TypeScript types
+```
+
+## Contributing
+
+Contributions welcome! Please open an issue or PR.
 
 ## License
 
 MIT
+
+## Credits
+
+Built with ❤️ using open-source tools and AI models.
